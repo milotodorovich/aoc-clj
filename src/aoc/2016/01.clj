@@ -1,5 +1,6 @@
 (ns aoc.2016.01
   (:require [clojure.java.io :as io]
+            [clojure.pprint]
             [clojure.string :as str]))
 
 (def dir-map {[:n \R] :e
@@ -11,51 +12,82 @@
               [:w \R] :n
               [:w \L] :s})
 
+(def step-map {:n [0 1]
+               :e [1 0]
+               :s [0 -1]
+               :w [-1 0]})
+
+(defn moves [input]
+  (str/split input #", "))
+
+(defn move->model [move]
+  {:turn (first move)
+   :steps (Integer/parseInt (str/join (rest move)))})
+
 (defn new-dir [dir move]
   (get dir-map [dir move]))
 
-(defn next-x [next-dir x adjustment]
-  (case next-dir
-    :e (+ x adjustment)
-    :w (- x adjustment)
-    x))
+(defn direction->adjustment [d]
+  (step-map d))
 
-(defn next-y [next-dir y adjustment]
-  (case next-dir
-    :n (+ y adjustment)
-    :s (- y adjustment)
-    y))
+(defn step [[x1 y1] [xa ya]]
+  [(+ x1 xa) (+ y1 ya)])
 
-(defn move [[x y dir] move]
-  (let [next-dir (new-dir dir (first move))
-        adjustment (Integer/parseInt (str/join (rest move)))
-        next-x (case next-dir
-                 :e (+ x adjustment)
-                 :w (- x adjustment)
-                 x)
-        next-y (case next-dir
-                 :n (+ y adjustment)
-                 :s (- y adjustment)
-                 y)]
+(defn walk [start direction steps]
+  (reduce (fn [acc _item]
+            (conj acc (step (or (last acc) start) (direction->adjustment direction))))
+          []
+          (range steps)))
 
-    [next-x next-y next-dir]))
+(defn first-duplicate [coll]
+  (loop [remaining-items coll
+         seen-items #{}]
+    (when (seq remaining-items)
+      (let [current-item (first remaining-items)]
+        (if (contains? seen-items current-item)
+          current-item
+          (recur (rest remaining-items) (conj seen-items current-item)))))))
 
 (defn part-1 [input]
-  (let [moves (str/split input #", ")
-        [x y _dir] (reduce move [0 0 :n] moves)]
-    (+ (abs x) (abs y))))
+  (->> (moves input)
+       (map move->model)
+       (reduce (fn [acc m]
+                 (conj acc
+                       (assoc m :dir (new-dir (or (:dir (last acc)) :n)
+                                              (:turn m)))))
+               [])
+       (reduce (fn [acc m]
+                 (conj acc (assoc m :path (walk (last (:path (last acc)))
+                                                (:dir m)
+                                                (:steps m)))))
+               [{:path [[0 0]]}])
+       (mapcat :path)
+       last
+       (map abs)
+       (apply +)))
 
 (defn part-2 [input]
-  0)
+  (->> (moves input)
+       (map move->model)
+       (reduce (fn [acc m]
+                 (conj acc
+                       (assoc m :dir (new-dir (or (:dir (last acc)) :n)
+                                              (:turn m)))))
+               [])
+       (reduce (fn [acc m]
+                 (conj acc (assoc m :path (walk (last (:path (last acc)))
+                                                (:dir m)
+                                                (:steps m)))))
+               [{:path [[0 0]]}])
+       (mapcat :path)
+       first-duplicate
+       (map abs)
+       (apply +)))
 
 (defn run [& _]
   (let [data (-> "2016/01.txt"
                  (io/resource)
                  (slurp)
                  (str/trim-newline))]
-    (println "Solving 2016 day 01.")
-    (println "169 is TOO LOW....")
     (println (part-1 data))
     (println (part-2 data))))
-
-

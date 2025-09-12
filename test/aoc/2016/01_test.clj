@@ -13,21 +13,33 @@
              (sut/part-1 "R5, L5, R5, R3")))))
 
 (t/deftest part-2-test
-  (t/testing 'visit
-    #_(t/is (= #{[0 0] [0 1] [0 2]}
-               (sut/visit "R2" :n #{[0 0]}))))
+  (t/testing 'first-duplicat
+    (t/is (= 5
+             (sut/first-duplicate [5 4 3 2 5 4 3 2 5 4 3 2])))
+    (t/is (= 4
+             (sut/first-duplicate [4 3 2 5 4 3 2 5 4 3 2]))))
+  (t/testing 'walk
+    (t/is (= [[0 1] [0 2]]
+             (sut/walk [0 0] :n 2)))
+    (t/is (= [[0 -1] [0 -2] [0 -3]]
+             (sut/walk [0 0] :s 3)))
+    (t/is (= [[1 0] [2 0]]
+             (sut/walk [0 0] :e 2)))
+    (t/is (= [[-1 0] [-2 0] [-3 0]]
+             (sut/walk [0 0] :w 3)))
+
+    (t/is (= [[1 2] [1 3]]
+             (sut/walk [1 1] :n 2)))
+    (t/is (= [[1 0] [1 -1] [1 -2]]
+             (sut/walk [1 1] :s 3)))
+    (t/is (= [[2 1] [3 1]]
+             (sut/walk [1 1] :e 2)))
+    (t/is (= [[0 1] [-1 1] [-2 1]]
+             (sut/walk [1 1] :w 3))))
   (t/testing 'integration
-    (t/is (= (sut/part-2 "R8, R4, R4, R8") 4))))
-
-(comment
-
-  (first [0 1 2])
-  (second [0 1 2])
-  (last [0 1 2])
-  (first "R2")
-  (rest "R23")
-  (Integer/parseInt (str/join (rest "R23")))
-
-  (conj  #{[0 0]} [0 0])
-;;
-  )
+    (t/is (= 1
+             (sut/part-2 "R8, R4, R9, R8, L4, L4, L4")))
+    (t/is (= 4
+             (sut/part-2 "R8, R4, R4, R8")))
+    (t/is (= 0
+             (sut/part-2 "R8, R4, R9, R8, R1, R9")))))
