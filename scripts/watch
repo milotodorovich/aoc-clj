@@ -1,2 +1,4 @@
 #!/usr/bin/env bash
-find . -name "*.clj" | entr `dirname "$0"`/test
+# find . -name "*.clj" | entr `dirname "$0"`/test
+find . -name "*.clj" | entr clj -X:test
+
