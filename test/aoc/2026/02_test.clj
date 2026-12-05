@@ -1,0 +1,17 @@
+(ns aoc.2026.02-test
+  (:require [aoc.2026.02 :as sut]
+            [clojure.test :as t]))
+
+(def input "")
+
+(t/deftest part-1-test
+  (t/testing 'integration
+    (t/is (= (sut/part-1 "roygbv") 11))
+    (t/is (= (sut/part-1 "vbgyor") 30))
+    (t/is (= (sut/part-1 "vvvvvv") 35))))
+
+(t/deftest part-2-test
+  (t/testing 'integration
+    (t/is (= (sut/part-2 input) 0))))
+
+
