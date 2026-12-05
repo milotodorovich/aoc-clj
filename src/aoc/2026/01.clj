@@ -3,20 +3,19 @@
             [clojure.string :as str]))
 
 (defn solve [input sort-fn]
-  (->> (str/split input #"\n")
+  (->> (str/split-lines input)
        (map parse-long)
        (frequencies)
-       (sort-by val)
-       (sort-fn)
+       (sort-by val sort-fn)
        (take 3)
-       (map (fn [[k _]] k))
+       (map key)
        (apply *)))
 
 (defn part-1 [input]
-  (solve input reverse))
+  (solve input >))
 
 (defn part-2 [input]
-  (solve input identity))
+  (solve input <))
 
 (defn run [& _]
   (let [data (-> "2026/01.txt"
