@@ -2,7 +2,7 @@
   (:require [aoc.2026.02 :as sut]
             [clojure.test :as t]))
 
-(def input "")
+#_(def input "")
 
 (t/deftest part-1-test
   (t/testing 'integration
@@ -12,6 +12,9 @@
 
 (t/deftest part-2-test
   (t/testing 'integration
-    (t/is (= (sut/part-2 input) 0))))
+    (t/is (= (sut/part-2 "rybryb") 32))
+    (t/is (= (sut/part-2 "vrvbvg") 33))
+    (t/is (= (sut/part-2 "groovyyoyo") 55))
+    (t/is (= (sut/part-2 "roygbvroygbvroygbv") 103))))
 
 
