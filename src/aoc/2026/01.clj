@@ -2,18 +2,21 @@
   (:require [clojure.java.io :as io]
             [clojure.string :as str]))
 
-(defn part-1 [input]
+(defn solve [input sort-fn]
   (->> (str/split input #"\n")
        (map parse-long)
        (frequencies)
        (sort-by val)
-       (reverse)
+       (sort-fn)
        (take 3)
        (map (fn [[k _]] k))
        (apply *)))
 
+(defn part-1 [input]
+  (solve input reverse))
+
 (defn part-2 [input]
-  0)
+  (solve input identity))
 
 (defn run [& _]
   (let [data (-> "2026/01.txt"

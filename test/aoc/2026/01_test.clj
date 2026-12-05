@@ -30,6 +30,6 @@
 
 (t/deftest part-2-test
   (t/testing 'integration
-    (t/is (= (sut/part-2 input) 0))))
+    (t/is (= (sut/part-2 input) 193050))))
 
 
