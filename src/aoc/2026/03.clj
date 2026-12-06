@@ -9,61 +9,44 @@
   (get (get grid y) x))
 
 (defn square?
-  ([grid x y dx dy]
-   (and (not= 0 dx)
-        (corner? (value grid x y))
-        (corner? (value grid x (+ y dy)))
-        (corner? (value grid (+ x dx) y))
-        (corner? (value grid (+ x dx) (+ y dy)))))
-  ([grid x y dx]
-   (square? grid x y dx dx)))
+  [grid x y dx dy]
+  (and (not= 0 dx)
+       (corner? (value grid x y))
+       (corner? (value grid (+ x dx) (+ y dy)))
+       (corner? (value grid (- (+ x dx) dy) (+ y dx dy)))
+       (corner? (value grid (- x dy) (+ y dx)))))
 
-(defn num-squares [grid x y]
-  (let [rangers (range x (count grid))
-        answer (->> rangers
-                    (map #(square? grid x y (- % x)))
-                    (filter true?)
-                    count)]
-    answer))
-
-(defn part-1 [input]
-  (let [lines (str/split-lines input)
-        grid (mapv #(str/split % #"") lines)]
-    (->> (map-indexed (fn [iy line]
-                        (->> (map-indexed (fn [ix v]
-                                            (if (corner? v)
-                                              (num-squares grid ix iy)
-                                              0)) line)
-                             (apply +)))
-                      grid)
-         (apply +))))
-
-(defn num-any-squares [grid x y]
-  (let [range-1 (range 1 (- (count grid) x))
-        range-2 (range 0 (- (count grid) y))
+(defn num-any-squares [grid x y max-tilt]
+  (let [geometric-max-tilt (dec (- (count grid) y))
+        tilt-limit (min max-tilt geometric-max-tilt)
+        range-1 (range 1 (- (count (first grid)) x))
+        range-2 (range 0 (inc tilt-limit))
         answer (->> (for [r1 range-1
                           r2 range-2]
                       [r1 r2])
                     (map (fn [[dx dy]]
-                           (and (corner? (value grid x y))
-                                (corner? (value grid (+ x dx) (+ y dy)))
-                                (corner? (value grid (- (+ x dx) dy) (+ y dx dy)))
-                                (corner? (value grid (- x dy) (+ y dx))))))
+                           (square? grid x y dx dy)))
                     (filter true?)
                     count)]
     answer))
 
-(defn part-2 [input]
+(defn- solve [input max-tilt]
   (let [lines (str/split-lines input)
         grid (mapv #(str/split % #"") lines)]
     (->> (map-indexed (fn [iy line]
                         (->> (map-indexed (fn [ix v]
                                             (if (corner? v)
-                                              (num-any-squares grid ix iy)
+                                              (num-any-squares grid ix iy max-tilt)
                                               0)) line)
                              (apply +)))
                       grid)
          (apply +))))
+
+(defn part-1 [input]
+  (solve input 0))
+
+(defn part-2 [input]
+  (solve input Long/MAX_VALUE))
 
 (defn run [& _]
   (let [data (-> "2026/03.txt"

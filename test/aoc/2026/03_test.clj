@@ -65,6 +65,8 @@
   )
 
 (t/deftest part-2-test
+  (t/testing 'square
+    (t/is (false? (sut/square? [["#"]] 0 0 0 0))))
   (t/testing 'integration
     (t/is (= (sut/part-2 "##
 ##") 1))
@@ -116,6 +118,7 @@
 #######
 #######
 #######") 196))
-    (t/is (= (sut/part-2 input) 0))))
+    (t/is (= (sut/part-2 "####\n####") 3))
+    (t/is (= (sut/part-2 "##\n##\n##\n##\n##\n##\n##") 6))))
 
 
